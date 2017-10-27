@@ -4,6 +4,21 @@ U-Boot是一个启动引导程序，常见于嵌入式系统中，用于引导Li
 
 在实践中，U-Boot通常作为二级引导程序，放置在外部存储设备中。CPU复位后首先执行一级引导程序（BIOS），一级引导程序将U-Boot复制到内存后，跳转到U-Boot入口地址，U-Boot开始运行。
 
+由于U-Boot本身有较强的命令行功能和交互能力，它也可以作为一个硬件测试与演示的工具。
+
+## 硬件要求
+
+U-Boot不使用MIPS的中断和TLB机制，因此硬件可以不需要实现这些机制。对于其它的异常，仅仅在程序运行不正常时才会发生，如果假定程序能正常运行，异常处理也不用实现。
+
+本移植版本使用到了Thinpad上大部分的硬件外设，这些外设的物理地址映射如下：
+
+- **8MB RAM** 起始地址 0x0，长度 0x800000
+- **8MB Flash** 起始地址 0x1e000000，长度 0x800000
+- **串口控制器** 起始地址 0x1fd003f8，长度 0x8
+- **USB SL811** 寄存器选择地址 0x1c020000，数据地址 0x1c020004
+- **Ethernet DM9K** 寄存器选择地址 0x1c020100，数据地址 0x1c020104
+
+相关硬件信息硬编码在dts和config头文件中（参见后文的描述）。
 
 ## 开发环境
 U-Boot主要开发工具为GCC交叉编译工具链，包括GCC及Binutls。在开发时我们使用了Ubuntu 16.04操作系统提供的软件包“gcc-mipsel-linux-gnu”和“binutils-mipsel-linux-gnu”。其他版本的Linux发行版提供的MIPS工具链，或者自行编译的工具链原则上也可以使用。
@@ -46,6 +61,7 @@ NaiveMIPS处理器与MIPS32 Release1 规范最接近，因此我们在`MACH_NAIV
 - **arch/mips/dts/naivemips\_thinpad.dts** 实验板设备树文件
 - **include/configs/naivemips\_thinpad.h** 实验板配置类宏定义
 - **configs/naivemips\_thinpad\_defconfig** 实验板默认配置
+- **drivers/serial/serial\_naivemips.c** 串口控制器驱动
 
 
 当用户在构建时，通过`make menuconfig`工具选择实验板时，*board/thucst/thinpad* 目录下面相关的代码将被编译，成为板级支持代码，负责电路板相关的初始化工作（如探测内存大小）。由于实验板比较简单，初始化函数基本为留空。
