@@ -15,7 +15,7 @@ U-Boot主要开发工具为GCC交叉编译工具链，包括GCC及Binutls。在�
     make CROSS_COMPILE=mipsel-linux-gnu- naivemips_thinpad_defconfig
     make CROSS_COMPILE=mipsel-linux-gnu- 
 
-在构建成功完成后，顶层目录中会生成`u-boot`文件，即为ELF格式的U-Boot程序，该文件可以被一级引导程序加载到内存中运行。
+在构建成功完成后，顶层目录中会生成 *u-boot* 文件，即为ELF格式的U-Boot程序，该文件可以被一级引导程序加载到内存中运行。
 
 ## 移植过程简述
 
@@ -24,7 +24,7 @@ U-Boot主要开发工具为GCC交叉编译工具链，包括GCC及Binutls。在�
 我们选用U-Boot 2017.7版本作为基础，以NaiveMIPS为例添加芯片和板级支持代码。移植选用的源代码来源于U-Boot主线 https://github.com/u-boot/u-boot 。主要的移植步骤如下：
 
 ### 添加SoC平台
-在源码树的_arch/mips_目录下面是整个MIPS平台的支持代码，我们需要向其中添加一款新的芯片，即NaiveMIPS。这主要涉及到修改或添加几个文件。
+在源码树的*arch/mips*目录下面是整个MIPS平台的支持代码，我们需要向其中添加一款新的芯片，即NaiveMIPS。这主要涉及到修改或添加几个文件。
 
 - **arch/mips/Kconfig** 添加`MACH_NAIVEMIPS`选项，描述平台的基本特征
 - **arch/mips/Makefile** 针对NaiveMIPS平台的特定编译选项
@@ -38,19 +38,19 @@ NaiveMIPS处理器与MIPS32 Release1 规范最接近，因此我们在`MACH_NAIV
 
 在新的SoC平台基础上进一步增加使用该平台的电路板描述和外设驱动描述。以大赛实验箱平台为例，该步骤主要涉及到修改或添加几个文件。
 
-- **arch/mips/mach-naivemips/Kconfig** 平台支持的电路板列表中添加`TARGET_NAIVEMIPS_NSCSCC`
-- **board/nscscc/Kconfig** 实验板的基本信息描述
-- **board/nscscc/FPGA-A7/** 新建实验板的代码目录
-- **board/nscscc/FPGA-A7/Makefile** 实验板的代码编译控制文件
-- **board/nscscc/FPGA-A7/naivemips\_nscscc.c** 实验板初始化代码
-- **arch/mips/dts/naivemips\_nscscc.dts** 实验板设备树文件
-- **include/configs/naivemips\_nscscc.h** 实验板配置类宏定义
-- **configs/naivemips\_nscscc\_defconfig** 实验板默认配置
+- **arch/mips/mach-naivemips/Kconfig** 平台支持的电路板列表中添加`TARGET_NAIVEMIPS_THINPAD`
+- **board/thucst/Kconfig** 实验板的基本信息描述
+- **board/thucst/thinpad/** 新建实验板的代码目录
+- **board/thucst/thinpad/Makefile** 实验板的代码编译控制文件
+- **board/thucst/thinpad/naivemips\_thinpad.c** 实验板初始化代码
+- **arch/mips/dts/naivemips\_thinpad.dts** 实验板设备树文件
+- **include/configs/naivemips\_thinpad.h** 实验板配置类宏定义
+- **configs/naivemips\_thinpad\_defconfig** 实验板默认配置
 
 
-当用户在构建时，通过`make menuconfig`工具选择实验板时，_board/nscscc/FPGA-A7/_目录下面相关的代码将被编译，成为板级支持代码，负责电路板相关的初始化工作（如探测内存大小）。由于实验板比较简单，初始化函数基本为留空。
+当用户在构建时，通过`make menuconfig`工具选择实验板时，*board/thucst/thinpad* 目录下面相关的代码将被编译，成为板级支持代码，负责电路板相关的初始化工作（如探测内存大小）。由于实验板比较简单，初始化函数基本为留空。
 
-dts设备树文件和_include/configs/naivemips\_nscscc.h_头文件中的宏定义，共同提供了电路板具体的硬件信息。这些信息包括外设的型号、地址映射、中断连接及存储空间等。头文件中还包含默认的U-Boot环境变量，利用这些环境变量可以实现自动启动等功能，避免每次上电都要求用户手工输入启动命令。
+dts设备树文件 *arch/mips/dts/naivemips\_thinpad.dts* 和config头文件 *include/configs/naivemips\_thinpad.h* 中的宏定义，共同提供了电路板具体的硬件信息。这些信息包括外设的型号、地址映射、中断连接及存储空间等。头文件中还包含默认的U-Boot环境变量，利用这些环境变量可以实现自动启动等功能，避免每次上电都要求用户手工输入启动命令。
 
 由于U-Boot具有高度的可裁剪性，内部大多数功能模块都可以在构建时通过menuconfig工具进行选择。我们将最适合本实验板的选项保存到`configs/naivemips_thinpad_defconfig`中，便于新用户快速完成构建工作。
 
