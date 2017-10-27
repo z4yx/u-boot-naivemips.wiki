@@ -19,7 +19,7 @@ U-Boot主要开发工具为GCC交叉编译工具链，包括GCC及Binutls。在�
 - **arch/mips/Makefile** 针对NaiveMIPS平台的特定编译选项
 - **arch/mips/mach-naivemips/Kconfig** NaiveMIPS支持的电路板列表
 
-NaiveMIPS处理器与MIPS32 Release1 规范最接近，因此我们在MACH\_NAIVEMIPS选项中select SUPPORTS\_CPU\_MIPS32\_R1，从而复用U-Boot中对于该规范已有的实现代码。
+NaiveMIPS处理器与MIPS32 Release1 规范最接近，因此我们在`MACH\_NAIVEMIPS`选项中添加`select SUPPORTS\_CPU\_MIPS32\_R1`，从而复用U-Boot中对于MIPS32规范已有的实现代码。
 
 同时由于指令实现上的差异，在编译选项中，针对本平台添加`-mno-branch-likely`和`-mdivide-breaks`，这是为了避免产生未实现的Branch Likely和TEQ指令。
 
@@ -27,12 +27,28 @@ NaiveMIPS处理器与MIPS32 Release1 规范最接近，因此我们在MACH\_NAIV
 
 在新的SoC平台基础上进一步增加使用该平台的电路板描述和外设驱动描述。以大赛实验箱平台为例，该步骤主要涉及到修改或添加几个文件。
 
-\item[arch/mips/mach-naivemips/Kconfig] 平台支持的电路板列表中添加TARGET\_NAIVEMIPS\_NSCSCC
-\item[board/nscscc/Kconfig] 实验板的基本信息描述
-\item[board/nscscc/FPGA-A7/] 新建实验板的代码目录
-\item[board/nscscc/FPGA-A7/Makefile] 实验板的代码编译控制文件
-\item[board/nscscc/FPGA-A7/naivemips\_nscscc.c] 实验板初始化代码
-\item[arch/mips/dts/naivemips\_nscscc.dts] 实验板设备树文件
-\item[include/configs/naivemips\_nscscc.h] 实验板配置类宏定义
-\item[configs/naivemips\_nscscc\_defconfig] 实验板默认配置
+- **arch/mips/mach-naivemips/Kconfig** 平台支持的电路板列表中添加`TARGET\_NAIVEMIPS\_NSCSCC`
+- **board/nscscc/Kconfig** 实验板的基本信息描述
+- **board/nscscc/FPGA-A7/** 新建实验板的代码目录
+- **board/nscscc/FPGA-A7/Makefile** 实验板的代码编译控制文件
+- **board/nscscc/FPGA-A7/naivemips\_nscscc.c** 实验板初始化代码
+- **arch/mips/dts/naivemips\_nscscc.dts** 实验板设备树文件
+- **include/configs/naivemips\_nscscc.h** 实验板配置类宏定义
+- **configs/naivemips\_nscscc\_defconfig** 实验板默认配置
+
+
+当用户在构建时，通过`make menuconfig`工具选择实验板时，`board/nscscc/FPGA-A7/`目录下面相关的代码将被编译，成为板级支持代码，负责电路板相关的初始化工作（如探测内存大小）。由于实验板比较简单，初始化函数基本为留空。
+
+dts设备树文件和`include/configs/naivemips\_nscscc.h`头文件中的宏定义，共同提供了电路板具体的硬件信息。这些信息包括外设的型号、地址映射、中断连接及存储空间等。头文件中还包含默认的U-Boot环境变量，利用这些环境变量可以实现自动启动等功能，避免每次上电都要求用户手工输入启动命令。
+
+由于U-Boot具有高度的可裁剪性，内部大多数功能模块都可以在构建时通过menuconfig工具进行选择。我们将最适合本实验板的选项保存到`configs/naivemips\_nscscc\_defconfig`中，便于新用户快速完成构建工作。
+
+## 构建方法
+
+下载完整源代码，进入顶层目录，用如下命令选择默认的构建配置选项并构建U-Boot。
+
+    make CROSS_COMPILE=mipsel-linux-gnu- naivemips_nscscc_defconfig
+    make CROSS_COMPILE=mipsel-linux-gnu- 
+
+在构建成功完成后，顶层目录中会生成`u-boot`文件，即为ELF格式的U-Boot程序，该文件可以被一级引导程序加载到内存中运行。
 
